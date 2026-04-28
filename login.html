@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyNavigator — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    [data-theme="dark"] {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1a1a24;
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.18);
+      --text: #f0f0f5;
+      --muted: #7a7a90;
+      --accent: #7c6aff;
+      --accent-glow: rgba(124,106,255,0.18);
+      --green: #22d984;
+      --green-bg: rgba(34,217,132,0.1);
+      --red: #ff6b6b;
+      --red-bg: rgba(255,107,107,0.1);
+      --shadow: rgba(0,0,0,0.4);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f4f8;
+      --surface: #ffffff;
+      --surface2: #f0f0f5;
+      --border: rgba(0,0,0,0.09);
+      --border-hover: rgba(0,0,0,0.18);
+      --text: #1a1a2e;
+      --muted: #6b6b80;
+      --accent: #6355e0;
+      --accent-glow: rgba(99,85,224,0.12);
+      --green: #16a34a;
+      --green-bg: rgba(22,163,74,0.08);
+      --red: #dc2626;
+      --red-bg: rgba(220,38,38,0.08);
+      --shadow: rgba(0,0,0,0.08);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      transition: background 0.3s;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+    }
+
+    .theme-toggle {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 6px 14px; cursor: pointer;
+      font-size: 13px; color: var(--muted); font-family: 'DM Sans', sans-serif;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 420px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .logo-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent-glow); border: 1px solid rgba(124,106,255,0.3);
+      border-radius: 20px; padding: 5px 14px; font-size: 12px; color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .logo-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+
+    h1 { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    h1 span { color: var(--accent); }
+    .tagline { font-size: 14px; color: var(--muted); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 4px 24px var(--shadow);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab {
+      padding: 10px;
+      text-align: center;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+      border: none;
+      background: transparent;
+    }
+
+    .tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+
+    input {
+      width: 100%; padding: 12px 14px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); font-size: 14px;
+      font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.2s;
+    }
+    input::placeholder { color: var(--muted); }
+    input:focus { border-color: var(--accent); }
+
+    .submit-btn {
+      width: 100%; padding: 13px;
+      background: var(--accent); color: white;
+      border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 500;
+      font-family: 'Syne', sans-serif;
+      cursor: pointer; transition: all 0.2s;
+      margin-top: 0.5rem;
+    }
+    .submit-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .error-box {
+      display: none;
+      background: var(--red-bg);
+      border: 1px solid rgba(255,107,107,0.3);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--red);
+      margin-bottom: 1rem;
+    }
+
+    .success-box {
+      display: none;
+      background: var(--green-bg);
+      border: 1px solid rgba(34,217,132,0.3);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--green);
+      margin-bottom: 1rem;
+    }
+
+    .divider {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 1rem 0;
+      position: relative;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 40%;
+      height: 1px;
+      background: var(--border);
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    .loader {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="theme-toggle" onclick="toggleTheme()">
+    <span id="themeIcon">☀️</span>
+    <span id="themeLabel">Light Mode</span>
+  </button>
+</div>
+
+<div class="wrapper">
+  <div class="header">
+    <div class="logo-badge"><div class="logo-dot"></div> AI Study Planner</div>
+    <h1>Study<span>Navigator</span></h1>
+    <p class="tagline">Sign in to save and access your study plans</p>
+  </div>
+
+  <div class="card">
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" id="loginTab" onclick="switchTab('login')">Login</button>
+      <button class="tab" id="registerTab" onclick="switchTab('register')">Sign Up</button>
+    </div>
+
+    <!-- Error / Success messages -->
+    <div class="error-box" id="errorBox"></div>
+    <div class="success-box" id="successBox"></div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Your password" />
+      </div>
+      <button class="submit-btn" id="loginBtn" onclick="handleLogin()">
+        Login →
+      </button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" style="display:none;">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="Kunal Mathur" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="regEmail" placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="regPassword" placeholder="Min 6 characters" />
+      </div>
+      <button class="submit-btn" id="registerBtn" onclick="handleRegister()">
+        Create Account →
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const API = 'https://studynavigator-backend.onrender.com/api';
+
+  // ── Theme ─────────────────────────────────────────────────
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeIcon').textContent = isDark ? '🌙' : '☀️';
+    document.getElementById('themeLabel').textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    localStorage.setItem('theme', isDark ? 'light' : 'dark');
+  }
+  (function() {
+    const saved = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    if (saved === 'light') {
+      document.getElementById('themeIcon').textContent = '🌙';
+      document.getElementById('themeLabel').textContent = 'Dark Mode';
+    }
+  })();
+
+  // ── If already logged in → redirect ──────────────────────
+  if (localStorage.getItem('token')) {
+    window.location.href = 'index.html';
+  }
+
+  // ── Tab switch ────────────────────────────────────────────
+  function switchTab(tab) {
+    clearMessages();
+    if (tab === 'login') {
+      document.getElementById('loginForm').style.display = 'block';
+      document.getElementById('registerForm').style.display = 'none';
+      document.getElementById('loginTab').classList.add('active');
+      document.getElementById('registerTab').classList.remove('active');
+    } else {
+      document.getElementById('loginForm').style.display = 'none';
+      document.getElementById('registerForm').style.display = 'block';
+      document.getElementById('loginTab').classList.remove('active');
+      document.getElementById('registerTab').classList.add('active');
+    }
+  }
+
+  function showError(msg) {
+    document.getElementById('errorBox').textContent = '❌ ' + msg;
+    document.getElementById('errorBox').style.display = 'block';
+    document.getElementById('successBox').style.display = 'none';
+  }
+
+  function showSuccess(msg) {
+    document.getElementById('successBox').textContent = '✅ ' + msg;
+    document.getElementById('successBox').style.display = 'block';
+    document.getElementById('errorBox').style.display = 'none';
+  }
+
+  function clearMessages() {
+    document.getElementById('errorBox').style.display = 'none';
+    document.getElementById('successBox').style.display = 'none';
+  }
+
+  // ── LOGIN ─────────────────────────────────────────────────
+  async function handleLogin() {
+    const email    = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const btn      = document.getElementById('loginBtn');
+
+    if (!email || !password) return showError('Please fill all fields!');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> Logging in...';
+
+    try {
+      const res  = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.message);
+
+      // Save token + user info
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+
+      showSuccess('Login successful! Redirecting...');
+      setTimeout(() => window.location.href = 'index.html', 1000);
+
+    } catch (err) {
+      showError(err.message);
+      btn.disabled = false;
+      btn.innerHTML = 'Login →';
+    }
+  }
+
+  // ── REGISTER ──────────────────────────────────────────────
+  async function handleRegister() {
+    const name     = document.getElementById('regName').value.trim();
+    const email    = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const btn      = document.getElementById('registerBtn');
+
+    if (!name || !email || !password) return showError('Please fill all fields!');
+    if (password.length < 6) return showError('Password must be at least 6 characters!');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> Creating account...';
+
+    try {
+      const res  = await fetch(`${API}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.message);
+
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+
+      showSuccess('Account created! Redirecting...');
+      setTimeout(() => window.location.href = 'index.html', 1000);
+
+    } catch (err) {
+      showError(err.message);
+      btn.disabled = false;
+      btn.innerHTML = 'Create Account →';
+    }
+  }
+
+  // Allow Enter key to submit
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const loginVisible = document.getElementById('loginForm').style.display !== 'none';
+      if (loginVisible) handleLogin();
+      else handleRegister();
+    }
+  });
+</script>
+</body>
+</html>

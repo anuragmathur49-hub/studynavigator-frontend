@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Plan - StudyNavigator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #1a1a24;
+      --border: #2a2a3a;
+      --text: #f0f0f5;
+      --muted: #8888a0;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.3);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8f9fc;
+      --surface: #ffffff;
+      --surface2: #f0f1f5;
+      --border: #e0e0e8;
+      --text: #1a1a2e;
+      --muted: #666680;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.2);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .back-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      background: var(--border);
+    }
+
+    .plan-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .topbar-right {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .topbar-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .topbar-btn:hover {
+      background: var(--border);
+    }
+
+    .topbar-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .topbar-btn.primary:hover {
+      background: #5558e6;
+    }
+
+    /* Main Content */
+    .main-content {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Intro Section */
+    .intro-section {
+      background: linear-gradient(135deg, var(--surface2), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .intro-text {
+      font-size: 1.1rem;
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .intro-meta {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .meta-tag {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Progress Bar */
+    .progress-section {
+      margin-bottom: 2rem;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--surface2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #8b5cf6);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Steps */
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--accent);
+    }
+
+    .step-card[data-tag="Foundation"]::before { background: #3b82f6; }
+    .step-card[data-tag="Core Concept"]::before { background: #8b5cf6; }
+    .step-card[data-tag="Algorithm"]::before { background: #f59e0b; }
+    .step-card[data-tag="Practice"]::before { background: #f97316; }
+    .step-card[data-tag="Revision"]::before { background: #10b981; }
+    .step-card[data-tag="High Priority"]::before { background: #ef4444; }
+    .step-card[data-tag="Exam Prep"]::before { background: #ec4899; }
+
+    .step-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--accent-glow);
+    }
+
+    .step-card.completed {
+      opacity: 0.7;
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+
+    .step-number {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .step-time {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface2);
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .step-text {
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+      line-height: 1.6;
+    }
+
+    .step-why {
+      font-size: 14px;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 1rem;
+    }
+
+    .step-tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 0.3rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .step-tag[data-tag="Foundation"] { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+    .step-tag[data-tag="Core Concept"] { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+    .step-tag[data-tag="Algorithm"] { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+    .step-tag[data-tag="Practice"] { background: rgba(249, 115, 22, 0.2); color: #f97316; }
+    .step-tag[data-tag="Revision"] { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+    .step-tag[data-tag="High Priority"] { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+    .step-tag[data-tag="Exam Prep"] { background: rgba(236, 72, 153, 0.2); color: #ec4899; }
+
+    /* Resources */
+    .resources-section {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .resource-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 13px;
+      text-decoration: none;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .resource-btn.youtube {
+      background: rgba(255, 0, 0, 0.1);
+      color: #ff4444;
+      border: 1px solid rgba(255, 0, 0, 0.2);
+    }
+
+    .resource-btn.youtube:hover {
+      background: rgba(255, 0, 0, 0.2);
+    }
+
+    .resource-btn.read {
+      background: rgba(59, 130, 246, 0.1);
+      color: #3b82f6;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    .resource-btn.read:hover {
+      background: rgba(59, 130, 246, 0.2);
+    }
+
+    /* Practice Question with Hidden Answer */
+    .practice-section {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .practice-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .practice-question {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    .answer-container {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .answer-content {
+      padding: 0.8rem 1rem;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.6;
+      display: none;
+    }
+
+    .answer-content.visible {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .toggle-answer-btn {
+      width: 100%;
+      padding: 0.6rem;
+      background: var(--surface);
+      border: none;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .toggle-answer-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    /* Checkbox */
+    .step-checkbox {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    /* Celebration */
+    .celebration {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      padding: 2rem 3rem;
+      text-align: center;
+      z-index: 1000;
+      display: none;
+      animation: popIn 0.4s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+      to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    .celebration h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .celebration p {
+      color: var(--muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--success);
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      font-size: 14px;
+      z-index: 1000;
+      display: none;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Loading */
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      gap: 1rem;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 1rem;
+      }
+
+      .plan-title {
+        font-size: 1rem;
+      }
+
+      .main-content {
+        padding: 1rem;
+      }
+
+      .topbar-btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 12px;
+      }
+    }
+
+    /* ===== NEW FEATURES STYLES ===== */
+
+    /* Feature Tabs */
+    .feature-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .feature-tab {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.6rem 1.2rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .feature-tab:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .feature-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    /* Feature Sections */
+    .feature-section {
+      display: none;
+      animation: slideUp 0.3s ease;
+    }
+
+    .feature-section.active {
+      display: block;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Exam Predictor Section */
+    .exam-predictor {
+      background: linear-gradient(135deg, var(--surface2), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .exam-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .exam-icon {
+      font-size: 1.5rem;
+    }
+
+    .exam-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .exam-questions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .exam-question {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .exam-probability {
+      min-width: 60px;
+      text-align: center;
+      padding: 0.4rem 0.6rem;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .exam-probability.high {
+      background: rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+    }
+
+    .exam-probability.medium {
+      background: rgba(245, 158, 11, 0.2);
+      color: #f59e0b;
+    }
+
+    .exam-probability.low {
+      background: rgba(99, 102, 241, 0.2);
+      color: #6366f1;
+    }
+
+    .exam-q-text {
+      flex: 1;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    /* Doubt Solver Section */
+    .doubt-solver {
+      background: linear-gradient(135deg, var(--surface2), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .doubt-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .doubt-input-wrapper {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .doubt-input {
+      width: 100%;
+      padding: 1rem 3rem 1rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .doubt-input:focus {
+      border-color: var(--accent);
+    }
+
+    .doubt-input::placeholder {
+      color: var(--muted);
+    }
+
+    .doubt-send-btn {
+      position: absolute;
+      right: 0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--accent);
+      border: none;
+      color: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .doubt-send-btn:hover {
+      background: #5558e6;
+    }
+
+    .doubt-send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .doubt-chat {
+      max-height: 400px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .doubt-message {
+      max-width: 85%;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .doubt-message.user {
+      background: var(--accent);
+      color: white;
+      align-self: flex-end;
+    }
+
+    .doubt-message.ai {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      align-self: flex-start;
+    }
+
+    .doubt-loading {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .doubt-loading-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .doubt-loading-dots span {
+      width: 6px;
+      height: 6px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+
+    .doubt-loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .doubt-loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    /* Quick Doubt Buttons */
+    .quick-doubts {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .quick-doubt-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quick-doubt-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="back-btn" onclick="goBack()">← Back</button>
+      <div class="plan-title" id="planTitle">Loading...</div>
+    </div>
+    <div class="topbar-right">
+      <button class="topbar-btn" onclick="printPlan()">📄 Download PDF</button>
+      <button class="topbar-btn primary" onclick="savePlan()">💾 Save Plan</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p style="color: var(--muted);">Loading your plan...</p>
+    </div>
+
+    <div id="content" style="display: none;">
+      <!-- Intro Section -->
+      <div class="intro-section">
+        <p class="intro-text" id="introText"></p>
+        <div class="intro-meta" id="introMeta"></div>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-section">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text">
+          <span id="progressCount">0 of 0 completed</span>
+          <span id="progressPercent">0%</span>
+        </div>
+      </div>
+
+      <!-- Steps -->
+      <div class="steps-container" id="stepsContainer"></div>
+
+      <!-- Feature Tabs -->
+      <div class="feature-tabs">
+        <button class="feature-tab active" onclick="switchFeature('exam')">
+          🔮 Exam Questions
+        </button>
+        <button class="feature-tab" onclick="switchFeature('doubt')">
+          🤖 Ask Doubt
+        </button>
+      </div>
+
+      <!-- Exam Question Predictor -->
+      <div class="feature-section active" id="examSection">
+        <div class="exam-predictor">
+          <div class="exam-header">
+            <span class="exam-icon">🔮</span>
+            <span class="exam-title">Exam Question Predictor</span>
+          </div>
+          <div class="exam-questions" id="examQuestions">
+            <div class="doubt-loading">
+              <div class="doubt-loading-dots"><span></span><span></span><span></span></div>
+              <span>Analyzing topic for exam questions...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Doubt Solver -->
+      <div class="feature-section" id="doubtSection">
+        <div class="doubt-solver">
+          <div class="doubt-header">
+            <span class="exam-icon">🤖</span>
+            <span class="exam-title">AI Doubt Solver</span>
+          </div>
+          <div class="doubt-input-wrapper">
+            <input type="text" class="doubt-input" id="doubtInput" placeholder="Ask any doubt about this topic..." onkeypress="handleDoubtKeypress(event)">
+            <button class="doubt-send-btn" id="doubtSendBtn" onclick="askDoubt()">
+              <span>➤</span>
+            </button>
+          </div>
+          <div class="quick-doubts" id="quickDoubts"></div>
+          <div class="doubt-chat" id="doubtChat"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Celebration -->
+  <div class="celebration" id="celebration">
+    <h2>🎉 Amazing!</h2>
+    <p>You've completed the entire plan!</p>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">✅ Saved!</div>
+
+  <script src="config.js"></script>
+  <script>
+    const API = 'https://studynavigator-backend.onrender.com/api';
+    let currentPlan = null;
+    let planMeta = null;
+    let completedSteps = new Set();
+
+    // Load plan from sessionStorage
+    function loadPlan() {
+      const planData = sessionStorage.getItem('currentPlan');
+      const metaData = sessionStorage.getItem('planMeta');
+
+      if (!planData) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      currentPlan = JSON.parse(planData);
+      planMeta = JSON.parse(metaData);
+
+      // Load completed steps from localStorage
+      const saved = localStorage.getItem('completed_' + planMeta.topic);
+      if (saved) {
+        completedSteps = new Set(JSON.parse(saved));
+      }
+
+      renderPlan();
+    }
+
+    function renderPlan() {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('content').style.display = 'block';
+
+      // Set title
+      document.getElementById('planTitle').textContent =
+        (planMeta.subject ? planMeta.subject + ' — ' : '') + planMeta.topic;
+
+      // Set intro
+      document.getElementById('introText').textContent = currentPlan.intro || "Let's get you ready! 💪";
+
+      // Set meta tags
+      const metaHtml = [];
+      if (planMeta.time) metaHtml.push(`<span class="meta-tag">⏱ ${planMeta.time}</span>`);
+      if (planMeta.level) metaHtml.push(`<span class="meta-tag">📊 ${planMeta.level}</span>`);
+      if (planMeta.styles && planMeta.styles.length) metaHtml.push(`<span class="meta-tag">🎯 ${planMeta.styles.join(' + ')}</span>`);
+      if (planMeta.examMode) metaHtml.push(`<span class="meta-tag">🚨 Exam Mode</span>`);
+      document.getElementById('introMeta').innerHTML = metaHtml.join('');
+
+      // Render steps
+      const container = document.getElementById('stepsContainer');
+      container.innerHTML = currentPlan.steps.map((step, idx) => `
+        <div class="step-card ${completedSteps.has(idx) ? 'completed' : ''}" data-tag="${step.tag || 'Foundation'}" id="step-${idx}">
+          <input type="checkbox" class="step-checkbox" ${completedSteps.has(idx) ? 'checked' : ''} onchange="toggleStep(${idx})">
+          <div class="step-header">
+            <span class="step-number">Step ${step.step}</span>
+            <span class="step-time">${step.time}</span>
+          </div>
+          <p class="step-text">${step.text}</p>
+          ${step.why ? `<p class="step-why">💡 ${step.why}</p>` : ''}
+          <span class="step-tag" data-tag="${step.tag || 'Foundation'}">${step.tag || 'Foundation'}</span>
+
+          ${step.youtube || step.read ? `
+            <div class="resources-section">
+              ${step.youtube ? `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(step.youtube)}" target="_blank" class="resource-btn youtube">▶ YouTube</a>` : ''}
+              ${step.read ? `<a href="https://www.google.com/search?q=${encodeURIComponent(step.read)}" target="_blank" class="resource-btn read">📖 Read</a>` : ''}
+            </div>
+          ` : ''}
+
+          ${step.practice ? `
+            <div class="practice-section">
+              <div class="practice-label">✏ PRACTICE QUESTION</div>
+              <div class="practice-question">${step.practice}</div>
+              ${step.answer ? `
+                <div class="answer-container">
+                  <div class="answer-content" id="answer-${idx}">${step.answer}</div>
+                  <button class="toggle-answer-btn" onclick="toggleAnswer(${idx})">
+                    <span id="answer-icon-${idx}">👁</span>
+                    <span id="answer-text-${idx}">Show Answer</span>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+
+      updateProgress();
+    }
+
+    function toggleStep(idx) {
+      if (completedSteps.has(idx)) {
+        completedSteps.delete(idx);
+        document.getElementById(`step-${idx}`).classList.remove('completed');
+      } else {
+        completedSteps.add(idx);
+        document.getElementById(`step-${idx}`).classList.add('completed');
+        showToast('✅ Great job!');
+      }
+
+      // Save to localStorage
+      localStorage.setItem('completed_' + planMeta.topic, JSON.stringify([...completedSteps]));
+
+      updateProgress();
+
+      // Check if all completed
+      if (completedSteps.size === currentPlan.steps.length) {
+        showCelebration();
+      }
+    }
+
+    function updateProgress() {
+      const total = currentPlan.steps.length;
+      const completed = completedSteps.size;
+      const percent = Math.round((completed / total) * 100);
+
+      document.getElementById('progressFill').style.width = percent + '%';
+      document.getElementById('progressCount').textContent = `${completed} of ${total} completed`;
+      document.getElementById('progressPercent').textContent = percent + '%';
+    }
+
+    function toggleAnswer(idx) {
+      const content = document.getElementById(`answer-${idx}`);
+      const icon = document.getElementById(`answer-icon-${idx}`);
+      const text = document.getElementById(`answer-text-${idx}`);
+
+      if (content.classList.contains('visible')) {
+        content.classList.remove('visible');
+        icon.textContent = '👁';
+        text.textContent = 'Show Answer';
+      } else {
+        content.classList.add('visible');
+        icon.textContent = '🙈';
+        text.textContent = 'Hide Answer';
+      }
+    }
+
+    function showCelebration() {
+      const celeb = document.getElementById('celebration');
+      celeb.style.display = 'block';
+      setTimeout(() => {
+        celeb.style.display = 'none';
+      }, 3000);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2000);
+    }
+
+    function goBack() {
+      window.location.href = 'index.html';
+    }
+
+    async function printPlan() {
+      const btn = event.target;
+      const originalText = btn.textContent;
+      btn.textContent = '⏳ Generating...';
+      btn.disabled = true;
+
+      try {
+        const content = document.getElementById('content');
+        const { jsPDF } = window.jspdf;
+
+        // Create canvas from content
+        const canvas = await html2canvas(content, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#0a0a0f'
+        });
+
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+
+        const imgWidth = 190;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+        let position = 0;
+        let heightLeft = imgHeight;
+
+        // Add title
+        pdf.setFontSize(18);
+        pdf.setTextColor(99, 102, 241);
+        pdf.text('StudyNavigator - Study Plan', 10, 15);
+
+        pdf.setFontSize(10);
+        pdf.setTextColor(136, 136, 153);
+        pdf.text(`Topic: ${planMeta.topic}`, 10, 22);
+        pdf.text(`Generated: ${new Date().toLocaleDateString()}`, 10, 27);
+
+        // Add image
+        pdf.addImage(imgData, 'PNG', 10, 35, imgWidth, imgHeight);
+
+        // Save
+        pdf.save(`StudyPlan_${planMeta.topic.replace(/\s+/g, '_')}.pdf`);
+
+        showToast('✅ PDF downloaded!');
+
+      } catch (err) {
+        alert('Error generating PDF: ' + err.message);
+      }
+
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
+
+    async function savePlan() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('Please login to save plans!');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API}/plans`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            subject: planMeta.subject,
+            topic: planMeta.topic,
+            time: planMeta.time,
+            level: planMeta.level,
+            styles: planMeta.styles,
+            examMode: planMeta.examMode,
+            intro: currentPlan.intro,
+            steps: currentPlan.steps
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message);
+
+        showToast('✅ Plan saved!');
+      } catch (err) {
+        alert('Error saving plan: ' + err.message);
+      }
+    }
+
+    // ===== NEW FEATURES: Exam Predictor & Doubt Solver =====
+
+    // Switch between feature tabs
+    function switchFeature(feature) {
+      document.querySelectorAll('.feature-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.feature-section').forEach(s => s.classList.remove('active'));
+
+      if (feature === 'exam') {
+        document.querySelector('.feature-tab:nth-child(1)').classList.add('active');
+        document.getElementById('examSection').classList.add('active');
+        if (!examGenerated) generateExamQuestions();
+      } else {
+        document.querySelector('.feature-tab:nth-child(2)').classList.add('active');
+        document.getElementById('doubtSection').classList.add('active');
+        if (!quickDoubtsGenerated) generateQuickDoubts();
+      }
+    }
+
+    let examGenerated = false;
+    let quickDoubtsGenerated = false;
+
+    // Generate Exam Questions
+    async function generateExamQuestions() {
+      if (examGenerated) return;
+      examGenerated = true;
+
+      const container = document.getElementById('examQuestions');
+      container.innerHTML = '<div class="doubt-loading"><div class="doubt-loading-dots"><span></span><span></span><span></span></div><span>Predicting exam questions...</span></div>';
+
+      try {
+        const prompt = `You are an expert CS professor. Predict 5 exam questions for topic: "${planMeta.topic}" in subject: "${planMeta.subject || 'CS'}".
+Return ONLY valid JSON:
+{"questions":[{"question":"exact question text","probability":"high/medium/low","marks":"expected marks"}]}
+Rules: high=80% chance, medium=50% chance, low=20% chance. Return ONLY JSON.`;
+
+        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${CONFIG.GROQ_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: 'llama-3.1-8b-instant',
+            messages: [
+              { role: 'system', content: 'You are an expert CS professor. Always respond with valid JSON only.' },
+              { role: 'user', content: prompt }
+            ],
+            temperature: 0.7,
+            max_tokens: 1500,
+          })
+        });
+
+        const data = await response.json();
+        const raw = data.choices[0].message.content;
+        const clean = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const result = JSON.parse(clean.substring(clean.indexOf('{'), clean.lastIndexOf('}') + 1));
+
+        container.innerHTML = result.questions.map(q => `
+          <div class="exam-question">
+            <div class="exam-probability ${q.probability}">
+              ${q.probability === 'high' ? '🔥' : q.probability === 'medium' ? '⚡' : '💡'} ${q.probability}
+            </div>
+            <div class="exam-q-text">${q.question} <span style="color:var(--muted);font-size:12px;">(${q.marks})</span></div>
+          </div>
+        `).join('');
+
+      } catch (err) {
+        container.innerHTML = '<p style="color:var(--danger);">Failed to load exam questions. Please try again.</p>';
+      }
+    }
+
+    // Generate Quick Doubt Suggestions
+    function generateQuickDoubts() {
+      if (quickDoubtsGenerated) return;
+      quickDoubtsGenerated = true;
+
+      const container = document.getElementById('quickDoubts');
+      const suggestions = [
+        `What is ${planMeta.topic}?`,
+        `Explain ${planMeta.topic} with example`,
+        `Difference between ${planMeta.topic} and related concepts`,
+        `Important points about ${planMeta.topic}`
+      ];
+
+      container.innerHTML = suggestions.map(s => `
+        <button class="quick-doubt-btn" onclick="setDoubt('${s.replace(/'/g, "\\'")}')">${s}</button>
+      `).join('');
+    }
+
+    // Set doubt from quick buttons
+    function setDoubt(text) {
+      document.getElementById('doubtInput').value = text;
+      document.getElementById('doubtInput').focus();
+    }
+
+    // Handle Enter key in doubt input
+    function handleDoubtKeypress(e) {
+      if (e.key === 'Enter') askDoubt();
+    }
+
+    // Ask Doubt
+    async function askDoubt() {
+      const input = document.getElementById('doubtInput');
+      const btn = document.getElementById('doubtSendBtn');
+      const chat = document.getElementById('doubtChat');
+      const question = input.value.trim();
+
+      if (!question) return;
+
+      // Add user message
+      chat.innerHTML += `<div class="doubt-message user">${question}</div>`;
+      input.value = '';
+      btn.disabled = true;
+
+      // Add loading
+      const loadingId = 'loading-' + Date.now();
+      chat.innerHTML += `<div class="doubt-message ai" id="${loadingId}">
+        <div class="doubt-loading">
+          <div class="doubt-loading-dots"><span></span><span></span><span></span></div>
+          <span>Thinking...</span>
+        </div>
+      </div>`;
+
+      chat.scrollTop = chat.scrollHeight;
+
+      try {
+        const prompt = `You are a friendly senior CS student helping a junior. Topic: "${planMeta.topic}" in "${planMeta.subject || 'CS'}".
+Question: "${question}"
+Give a clear, simple explanation with examples if needed. Keep it under 150 words. Be encouraging!`;
+
+        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${CONFIG.GROQ_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: 'llama-3.1-8b-instant',
+            messages: [
+              { role: 'system', content: 'You are a friendly senior CS student. Give clear, simple explanations.' },
+              { role: 'user', content: prompt }
+            ],
+            temperature: 0.7,
+            max_tokens: 500,
+          })
+        });
+
+        const data = await response.json();
+        const answer = data.choices[0].message.content;
+
+        // Replace loading with answer
+        document.getElementById(loadingId).innerHTML = answer;
+
+      } catch (err) {
+        document.getElementById(loadingId).innerHTML = 'Sorry, I had trouble answering that. Please try again!';
+      }
+
+      btn.disabled = false;
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    // Initialize
+    loadPlan();
+  </script>
+</body>
+</html>
