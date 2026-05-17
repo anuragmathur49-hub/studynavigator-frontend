@@ -135,10 +135,12 @@ function buildPrompt(subject, topic, time, styles, level, isExamMode) {
   const wantsPractice = styles.size === 0 || styles.has('Practice');
 
   const resFields = [];
-  if (wantsVideo)    resFields.push('"youtube": "specific YouTube search query"');
-  if (wantsReading)  resFields.push('"read": "specific GFG or article name"');
-  if (wantsPractice) resFields.push('"practice": "one specific practice question"');
-  if (wantsPractice) resFields.push('"answer": "clear 2-3 line answer to the practice question above"');
+  if (wantsVideo)    resFields.push('"youtube": "specific YouTube search query with channel name if known"');
+  if (wantsReading)  resFields.push('"read": "specific article with source (GFG/LeetCode/Official Docs/GeeksforGeeks)"');
+  if (wantsPractice) resFields.push('"practices": [{"question":"specific practice question","answer":"clear 2-3 line answer"},{"question":"second practice question","answer":"answer"}]');
+  resFields.push('"concepts": ["key concept 1","key concept 2","key concept 3"]');
+  resFields.push('"diagram": "Valid Mermaid syntax starting with flowchart TD, flowchart LR, or sequenceDiagram. Example: flowchart TD\\n  A[Start] --> B[Process]\\n  B --> C[End]\\n  style A fill:#ff6b6b\\n  style B fill:#4ecdc4\\n  style C fill:#95e1d3. Use proper node syntax: A[Text] for boxes, A((Text)) for circles. If no diagram needed, use null"');
+  resFields.push('"code": "relevant code snippet (if programming topic) or null"');
 
   const resBlock = resFields.join(',\n    ');
 
@@ -148,7 +150,7 @@ Write in warm encouraging tone like texting a friend.
 Subject: ${subject || 'CS'}, Topic: ${topic}, Time: ${time}
 Return ONLY valid JSON:
 {"intro":"short warm motivational message","steps":[{"step":1,"text":"friendly step text","why":"why this matters","time":"15 min","tag":"High Priority",${resBlock}}]}
-Rules: max 5 steps, high-yield only, last step = exam questions, return ONLY JSON.`;
+Rules: max 5 steps, high-yield only, last step = exam questions, practices must have 2 questions. For diagrams: use valid Mermaid syntax starting with "flowchart TD", "flowchart LR", or "sequenceDiagram". Use proper node syntax: A[Text] for boxes, A((Text)) for circles. Use --> for arrows, not :. Example: flowchart TD\\n  A[Start] --> B[Process]\\n  B --> C[End]. Return ONLY JSON.`;
   }
 
   return `You are a friendly senior CS student helping a junior study.
@@ -156,7 +158,7 @@ Write in warm encouraging tone like giving advice to a friend.
 Subject: ${subject || 'CS'}, Topic: ${topic}, Time: ${time}, Style: ${[...styles].join('+') || 'mixed'}, Level: ${level || 'beginner'}
 Return ONLY valid JSON:
 {"intro":"short warm motivational message","steps":[{"step":1,"text":"friendly step text","why":"why this matters","time":"30 min","tag":"Foundation",${resBlock}}]}
-Rules: 5-7 steps, step 1=prerequisites, last=revision, tags: Foundation/Core Concept/Algorithm/Practice/Revision/Exam Prep, all specific to topic: ${topic}, return ONLY JSON.`;
+Rules: 5-7 steps, step 1=prerequisites, last=revision, tags: Foundation/Core Concept/Algorithm/Practice/Revision/Exam Prep, practices must have 2-3 questions. For diagrams: use valid Mermaid syntax starting with "flowchart TD", "flowchart LR", or "sequenceDiagram". Use proper node syntax: A[Text] for boxes, A((Text)) for circles. Use --> for arrows, not :. Example: flowchart TD\\n  A[Start] --> B[Process]\\n  B --> C[End]. All specific to topic: ${topic}. Return ONLY JSON.`;
 }
 
 // ── PARSE RESPONSE ────────────────────────────────────────

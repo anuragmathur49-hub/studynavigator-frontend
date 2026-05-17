@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
   <style>
     :root {
       --bg: #0a0a0f;
@@ -713,6 +714,20 @@
       border: 1px solid var(--border);
       color: var(--text);
       align-self: flex-start;
+      white-space: pre-wrap;
+      line-height: 1.8;
+    }
+
+    .doubt-message.ai p {
+      margin: 0.5rem 0;
+    }
+
+    .doubt-message.ai p:first-child {
+      margin-top: 0;
+    }
+
+    .doubt-message.ai p:last-child {
+      margin-bottom: 0;
     }
 
     .doubt-loading {
@@ -767,6 +782,412 @@
       background: var(--border);
       color: var(--text);
     }
+
+    /* ===== NEW RESOURCE STYLES ===== */
+
+    /* Key Concepts */
+    .concepts-section {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .concepts-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .concepts-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .concept-tag {
+      background: var(--accent-glow);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: var(--accent);
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Diagram Section */
+    .diagram-section {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .diagram-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .diagram-container {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+
+    .diagram-container svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .diagram-fallback {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      font-size: 14px;
+      color: var(--text);
+      font-style: italic;
+    }
+
+    /* Code Section */
+    .code-section {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .code-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .code-block {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--text);
+      position: relative;
+    }
+
+    .code-block code {
+      color: inherit;
+      white-space: pre;
+      display: block;
+    }
+
+    .code-line {
+      display: block;
+      padding: 2px 0;
+    }
+
+    .code-line-number {
+      display: inline-block;
+      width: 30px;
+      color: var(--muted);
+      text-align: right;
+      margin-right: 15px;
+      user-select: none;
+      font-size: 12px;
+    }
+
+    .code-line-content {
+      color: var(--text);
+    }
+
+    /* Practice Items */
+    .practice-item {
+      margin-bottom: 0.75rem;
+    }
+
+    .practice-item:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ===== QUIZ MODE STYLES ===== */
+
+    .quiz-container {
+      background: linear-gradient(135deg, var(--surface2), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .quiz-icon {
+      font-size: 1.5rem;
+    }
+
+    .quiz-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .quiz-start {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .quiz-start-btn {
+      background: var(--accent);
+      border: none;
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quiz-start-btn:hover {
+      background: #5558e6;
+      transform: translateY(-2px);
+    }
+
+    .quiz-progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .quiz-progress-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--surface);
+      border-radius: 3px;
+      margin: 0 1rem;
+      overflow: hidden;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .quiz-question {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-question-text {
+      font-size: 16px;
+      color: var(--text);
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    .quiz-question-number {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .quiz-option {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .quiz-option:hover {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .quiz-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .quiz-option.correct {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .quiz-option.incorrect {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .quiz-answer-input {
+      width: 100%;
+      padding: 1rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .quiz-answer-input:focus {
+      border-color: var(--accent);
+    }
+
+    .quiz-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .quiz-btn {
+      flex: 1;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quiz-btn.primary {
+      background: var(--accent);
+      border: none;
+      color: white;
+    }
+
+    .quiz-btn.primary:hover {
+      background: #5558e6;
+    }
+
+    .quiz-btn.secondary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .quiz-btn.secondary:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .quiz-result {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .quiz-score {
+      font-family: 'Syne', sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .quiz-score-label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .quiz-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .quiz-stat {
+      text-align: center;
+    }
+
+    .quiz-stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .quiz-stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .quiz-review {
+      margin-top: 2rem;
+      text-align: left;
+    }
+
+    .quiz-review-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .quiz-review-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .quiz-review-question {
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .quiz-review-answer {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .quiz-review-answer.correct {
+      color: var(--success);
+    }
+
+    .quiz-review-answer.incorrect {
+      color: var(--danger);
+    }
   </style>
 </head>
 <body>
@@ -812,7 +1233,10 @@
 
       <!-- Feature Tabs -->
       <div class="feature-tabs">
-        <button class="feature-tab active" onclick="switchFeature('exam')">
+        <button class="feature-tab active" onclick="switchFeature('quiz')">
+          📝 Quiz Mode
+        </button>
+        <button class="feature-tab" onclick="switchFeature('exam')">
           🔮 Exam Questions
         </button>
         <button class="feature-tab" onclick="switchFeature('doubt')">
@@ -820,8 +1244,24 @@
         </button>
       </div>
 
+      <!-- Quiz Mode -->
+      <div class="feature-section active" id="quizSection">
+        <div class="quiz-container">
+          <div class="quiz-header">
+            <span class="quiz-icon">📝</span>
+            <span class="quiz-title">Quiz Mode</span>
+          </div>
+          <div id="quizContent">
+            <div class="quiz-start">
+              <p style="color: var(--muted); margin-bottom: 1rem;">Test your knowledge with questions from your study plan!</p>
+              <button class="quiz-start-btn" onclick="startQuiz()">Start Quiz</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Exam Question Predictor -->
-      <div class="feature-section active" id="examSection">
+      <div class="feature-section" id="examSection">
         <div class="exam-predictor">
           <div class="exam-header">
             <span class="exam-icon">🔮</span>
@@ -866,6 +1306,7 @@
   <div class="toast" id="toast">✅ Saved!</div>
 
   <script src="config.js"></script>
+  <script src="resources.js"></script>
   <script>
     const API = 'https://studynavigator-backend.onrender.com/api';
     let currentPlan = null;
@@ -915,7 +1356,22 @@
 
       // Render steps
       const container = document.getElementById('stepsContainer');
-      container.innerHTML = currentPlan.steps.map((step, idx) => `
+      const curatedResources = getResourcesForTopic(planMeta.topic);
+      const predefinedDiagram = getDiagramForTopic(planMeta.topic);
+
+      container.innerHTML = currentPlan.steps.map((step, idx) => {
+        // Handle both old format (practice/answer) and new format (practices array)
+        const practices = step.practices || (step.practice ? [{question: step.practice, answer: step.answer}] : []);
+
+        // Use curated resources if available, otherwise use AI-generated
+        const youtubeQuery = step.youtube || (curatedResources?.youtube?.[0]?.query || null);
+        const readLink = step.read || (curatedResources?.read?.[0]?.url || null);
+        const readTitle = step.read || (curatedResources?.read?.[0]?.title || null);
+
+        // Use predefined diagram if available, otherwise use AI-generated
+        const diagram = step.diagram || predefinedDiagram || null;
+
+        return `
         <div class="step-card ${completedSteps.has(idx) ? 'completed' : ''}" data-tag="${step.tag || 'Foundation'}" id="step-${idx}">
           <input type="checkbox" class="step-checkbox" ${completedSteps.has(idx) ? 'checked' : ''} onchange="toggleStep(${idx})">
           <div class="step-header">
@@ -926,32 +1382,112 @@
           ${step.why ? `<p class="step-why">💡 ${step.why}</p>` : ''}
           <span class="step-tag" data-tag="${step.tag || 'Foundation'}">${step.tag || 'Foundation'}</span>
 
-          ${step.youtube || step.read ? `
+          ${youtubeQuery || readLink ? `
             <div class="resources-section">
-              ${step.youtube ? `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(step.youtube)}" target="_blank" class="resource-btn youtube">▶ YouTube</a>` : ''}
-              ${step.read ? `<a href="https://www.google.com/search?q=${encodeURIComponent(step.read)}" target="_blank" class="resource-btn read">📖 Read</a>` : ''}
+              ${youtubeQuery ? `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(youtubeQuery)}" target="_blank" class="resource-btn youtube">▶ YouTube</a>` : ''}
+              ${readLink ? `<a href="${readLink.startsWith('http') ? readLink : 'https://www.google.com/search?q=' + encodeURIComponent(readLink)}" target="_blank" class="resource-btn read">📖 ${readTitle || 'Read'}</a>` : ''}
             </div>
           ` : ''}
 
-          ${step.practice ? `
+          ${step.concepts && step.concepts.length ? `
+            <div class="concepts-section">
+              <div class="concepts-label">🎯 Key Concepts</div>
+              <div class="concepts-list">
+                ${step.concepts.map(c => `<span class="concept-tag">${c}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${diagram ? `
+            <div class="diagram-section">
+              <div class="diagram-label">📊 Diagram</div>
+              <div class="diagram-container" id="diagram-${idx}">
+                <div class="diagram-fallback">Loading diagram...</div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${step.code ? `
+            <div class="code-section">
+              <div class="code-label">💻 Code Example</div>
+              <pre class="code-block"><code>${formatCodeWithLineNumbers(step.code)}</code></pre>
+            </div>
+          ` : ''}
+
+          ${practices.length ? `
             <div class="practice-section">
-              <div class="practice-label">✏ PRACTICE QUESTION</div>
-              <div class="practice-question">${step.practice}</div>
-              ${step.answer ? `
-                <div class="answer-container">
-                  <div class="answer-content" id="answer-${idx}">${step.answer}</div>
-                  <button class="toggle-answer-btn" onclick="toggleAnswer(${idx})">
-                    <span id="answer-icon-${idx}">👁</span>
-                    <span id="answer-text-${idx}">Show Answer</span>
-                  </button>
+              <div class="practice-label">✏ Practice Questions (${practices.length})</div>
+              ${practices.map((p, pIdx) => `
+                <div class="practice-item">
+                  <div class="practice-question">Q${pIdx + 1}: ${p.question}</div>
+                  ${p.answer ? `
+                    <div class="answer-container">
+                      <div class="answer-content" id="answer-${idx}-${pIdx}">${p.answer}</div>
+                      <button class="toggle-answer-btn" onclick="toggleAnswer(${idx}, ${pIdx})">
+                        <span id="answer-icon-${idx}-${pIdx}">👁</span>
+                        <span id="answer-text-${idx}-${pIdx}">Show Answer</span>
+                      </button>
+                    </div>
+                  ` : ''}
                 </div>
-              ` : ''}
+              `).join('')}
             </div>
           ` : ''}
         </div>
-      `).join('');
+      `}).join('');
 
       updateProgress();
+
+      // Render Mermaid diagrams with a small delay to ensure proper initialization
+      setTimeout(() => renderDiagrams(), 100);
+    }
+
+    function renderDiagrams() {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'dark',
+        securityLevel: 'loose',
+        logLevel: 1, // Suppress warnings
+      });
+
+      const predefinedDiagram = getDiagramForTopic(planMeta.topic);
+
+      currentPlan.steps.forEach((step, idx) => {
+        const diagram = step.diagram || predefinedDiagram || null;
+        if (diagram) {
+          const container = document.getElementById(`diagram-${idx}`);
+          if (container) {
+            // Check if diagram has valid Mermaid syntax
+            if (isValidMermaidSyntax(diagram)) {
+              try {
+                // Generate unique ID for each diagram
+                const uniqueId = `mermaid-${idx}-${Date.now()}`;
+
+                mermaid.render(uniqueId, diagram.trim()).then(result => {
+                  if (container) {
+                    container.innerHTML = result.svg;
+                  }
+                }).catch(err => {
+                  console.warn('Mermaid render error:', err);
+                  if (container) {
+                    container.innerHTML = `<div class="diagram-fallback">📝 ${diagram}</div>`;
+                  }
+                });
+              } catch (err) {
+                console.warn('Mermaid error:', err);
+                if (container) {
+                  container.innerHTML = `<div class="diagram-fallback">📝 ${diagram}</div>`;
+                }
+              }
+            } else {
+              // Not a valid Mermaid diagram, show as text
+              if (container) {
+                container.innerHTML = `<div class="diagram-fallback">📝 ${diagram}</div>`;
+              }
+            }
+          }
+        }
+      });
     }
 
     function toggleStep(idx) {
@@ -985,10 +1521,10 @@
       document.getElementById('progressPercent').textContent = percent + '%';
     }
 
-    function toggleAnswer(idx) {
-      const content = document.getElementById(`answer-${idx}`);
-      const icon = document.getElementById(`answer-icon-${idx}`);
-      const text = document.getElementById(`answer-text-${idx}`);
+    function toggleAnswer(idx, pIdx = 0) {
+      const content = document.getElementById(`answer-${idx}-${pIdx}`);
+      const icon = document.getElementById(`answer-icon-${idx}-${pIdx}`);
+      const text = document.getElementById(`answer-text-${idx}-${pIdx}`);
 
       if (content.classList.contains('visible')) {
         content.classList.remove('visible');
@@ -999,6 +1535,49 @@
         icon.textContent = '🙈';
         text.textContent = 'Hide Answer';
       }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatCodeWithLineNumbers(code) {
+      const lines = code.split('\n');
+      return lines.map((line, index) => {
+        const escapedLine = escapeHtml(line);
+        return `<span class="code-line"><span class="code-line-number">${index + 1}</span><span class="code-line-content">${escapedLine}</span></span>`;
+      }).join('');
+    }
+
+    function isValidMermaidSyntax(diagram) {
+      if (!diagram || typeof diagram !== 'string') return false;
+
+      const trimmed = diagram.trim().toLowerCase();
+
+      // Check for valid Mermaid diagram types
+      const validStarts = [
+        'flowchart',
+        'graph',
+        'sequencediagram',
+        'sequence',
+        'classdiagram',
+        'statediagram',
+        'erdiagram',
+        'pie',
+        'gantt',
+        'journey',
+        'gitgraph',
+        'mindmap',
+        'timeline',
+        'sankey',
+        'xychart',
+        'block',
+        'c4'
+      ];
+
+      return validStarts.some(start => trimmed.startsWith(start));
     }
 
     function showCelebration() {
@@ -1117,12 +1696,15 @@
       document.querySelectorAll('.feature-tab').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.feature-section').forEach(s => s.classList.remove('active'));
 
-      if (feature === 'exam') {
+      if (feature === 'quiz') {
         document.querySelector('.feature-tab:nth-child(1)').classList.add('active');
+        document.getElementById('quizSection').classList.add('active');
+      } else if (feature === 'exam') {
+        document.querySelector('.feature-tab:nth-child(2)').classList.add('active');
         document.getElementById('examSection').classList.add('active');
         if (!examGenerated) generateExamQuestions();
       } else {
-        document.querySelector('.feature-tab:nth-child(2)').classList.add('active');
+        document.querySelector('.feature-tab:nth-child(3)').classList.add('active');
         document.getElementById('doubtSection').classList.add('active');
         if (!quickDoubtsGenerated) generateQuickDoubts();
       }
@@ -1130,6 +1712,192 @@
 
     let examGenerated = false;
     let quickDoubtsGenerated = false;
+
+    // ===== QUIZ MODE =====
+
+    let quizQuestions = [];
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let quizAnswers = [];
+
+    function startQuiz() {
+      // Collect all practice questions from the plan
+      quizQuestions = [];
+      currentPlan.steps.forEach((step, stepIdx) => {
+        const practices = step.practices || (step.practice ? [{question: step.practice, answer: step.answer}] : []);
+        practices.forEach((p, pIdx) => {
+          quizQuestions.push({
+            question: p.question,
+            answer: p.answer,
+            stepIndex: stepIdx,
+            practiceIndex: pIdx
+          });
+        });
+      });
+
+      if (quizQuestions.length === 0) {
+        document.getElementById('quizContent').innerHTML = `
+          <div style="text-align: center; padding: 2rem;">
+            <p style="color: var(--muted);">No practice questions available in this plan.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Shuffle questions
+      quizQuestions = quizQuestions.sort(() => Math.random() - 0.5);
+
+      currentQuizIndex = 0;
+      quizScore = 0;
+      quizAnswers = [];
+
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = quizQuestions[currentQuizIndex];
+      const progress = ((currentQuizIndex + 1) / quizQuestions.length) * 100;
+
+      document.getElementById('quizContent').innerHTML = `
+        <div class="quiz-progress">
+          <span>Question ${currentQuizIndex + 1} of ${quizQuestions.length}</span>
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" style="width: ${progress}%"></div>
+          </div>
+          <span>Score: ${quizScore}</span>
+        </div>
+        <div class="quiz-question">
+          <div class="quiz-question-number">Question ${currentQuizIndex + 1}</div>
+          <div class="quiz-question-text">${q.question}</div>
+          <input type="text" class="quiz-answer-input" id="quizAnswerInput" placeholder="Type your answer..." onkeypress="handleQuizKeypress(event)">
+        </div>
+        <div class="quiz-buttons">
+          <button class="quiz-btn secondary" onclick="skipQuestion()">Skip</button>
+          <button class="quiz-btn primary" onclick="submitAnswer()">Submit Answer</button>
+        </div>
+      `;
+
+      document.getElementById('quizAnswerInput').focus();
+    }
+
+    function handleQuizKeypress(e) {
+      if (e.key === 'Enter') submitAnswer();
+    }
+
+    function submitAnswer() {
+      const input = document.getElementById('quizAnswerInput');
+      const userAnswer = input.value.trim().toLowerCase();
+      const correctAnswer = quizQuestions[currentQuizIndex].answer.toLowerCase();
+
+      // Simple matching - check if user's answer contains key words from correct answer
+      const isCorrect = checkAnswerMatch(userAnswer, correctAnswer);
+
+      quizAnswers.push({
+        question: quizQuestions[currentQuizIndex].question,
+        userAnswer: input.value.trim(),
+        correctAnswer: quizQuestions[currentQuizIndex].answer,
+        isCorrect: isCorrect
+      });
+
+      if (isCorrect) {
+        quizScore++;
+        showToast('✅ Correct!');
+      } else {
+        showToast('❌ Incorrect');
+      }
+
+      currentQuizIndex++;
+
+      if (currentQuizIndex < quizQuestions.length) {
+        renderQuizQuestion();
+      } else {
+        renderQuizResult();
+      }
+    }
+
+    function checkAnswerMatch(userAnswer, correctAnswer) {
+      // Remove common words and check for key terms
+      const userWords = userAnswer.split(/\s+/).filter(w => w.length > 2);
+      const correctWords = correctAnswer.split(/\s+/).filter(w => w.length > 2);
+
+      // Check if at least 2 words match
+      let matches = 0;
+      userWords.forEach(word => {
+        if (correctWords.some(cw => cw.includes(word) || word.includes(cw))) {
+          matches++;
+        }
+      });
+
+      return matches >= 2 || userAnswer === correctAnswer;
+    }
+
+    function skipQuestion() {
+      quizAnswers.push({
+        question: quizQuestions[currentQuizIndex].question,
+        userAnswer: 'Skipped',
+        correctAnswer: quizQuestions[currentQuizIndex].answer,
+        isCorrect: false
+      });
+
+      currentQuizIndex++;
+
+      if (currentQuizIndex < quizQuestions.length) {
+        renderQuizQuestion();
+      } else {
+        renderQuizResult();
+      }
+    }
+
+    function renderQuizResult() {
+      const percentage = Math.round((quizScore / quizQuestions.length) * 100);
+
+      document.getElementById('quizContent').innerHTML = `
+        <div class="quiz-result">
+          <div class="quiz-score">${quizScore}/${quizQuestions.length}</div>
+          <div class="quiz-score-label">${percentage}% Correct</div>
+          <div class="quiz-stats">
+            <div class="quiz-stat">
+              <div class="quiz-stat-value" style="color: var(--success);">${quizScore}</div>
+              <div class="quiz-stat-label">Correct</div>
+            </div>
+            <div class="quiz-stat">
+              <div class="quiz-stat-value" style="color: var(--danger);">${quizQuestions.length - quizScore}</div>
+              <div class="quiz-stat-label">Incorrect</div>
+            </div>
+          </div>
+          <div class="quiz-buttons">
+            <button class="quiz-btn secondary" onclick="reviewAnswers()">Review Answers</button>
+            <button class="quiz-btn primary" onclick="restartQuiz()">Try Again</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function reviewAnswers() {
+      const reviewHtml = quizAnswers.map((a, idx) => `
+        <div class="quiz-review-item">
+          <div class="quiz-review-question">Q${idx + 1}: ${a.question}</div>
+          <div class="quiz-review-answer ${a.isCorrect ? 'correct' : 'incorrect'}">
+            ${a.isCorrect ? '✅ Your answer: ' + a.userAnswer : '❌ Your answer: ' + a.userAnswer}
+          </div>
+          ${!a.isCorrect ? `<div class="quiz-review-answer correct">✓ Correct answer: ${a.correctAnswer}</div>` : ''}
+        </div>
+      `).join('');
+
+      document.getElementById('quizContent').innerHTML = `
+        <div class="quiz-review">
+          <div class="quiz-review-title">Answer Review</div>
+          ${reviewHtml}
+          <div class="quiz-buttons">
+            <button class="quiz-btn primary" onclick="restartQuiz()">Try Again</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function restartQuiz() {
+      startQuiz();
+    }
 
     // Generate Exam Questions
     async function generateExamQuestions() {
@@ -1154,11 +1922,11 @@ Rules: high=80% chance, medium=50% chance, low=20% chance. Return ONLY JSON.`;
           body: JSON.stringify({
             model: 'llama-3.1-8b-instant',
             messages: [
-              { role: 'system', content: 'You are an expert CS professor. Always respond with valid JSON only.' },
+              { role: 'system', content: 'Return valid JSON only. No markdown.' },
               { role: 'user', content: prompt }
             ],
-            temperature: 0.7,
-            max_tokens: 1500,
+            temperature: 0.6,
+            max_tokens: 800,
           })
         });
 
