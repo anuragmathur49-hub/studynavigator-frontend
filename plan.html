@@ -1934,17 +1934,19 @@ Rules: high=80% chance, medium=50% chance, low=20% chance. Return ONLY JSON.`;
             'Authorization': `Bearer ${CONFIG.GROQ_API_KEY}`
           },
           body: JSON.stringify({
-            model: 'llama-3.1-8b-instant',
+            model: 'openai/gpt-oss-120b',
+            reasoning_effort: 'low',
             messages: [
               { role: 'system', content: 'Return valid JSON only. No markdown.' },
               { role: 'user', content: prompt }
             ],
             temperature: 0.6,
-            max_tokens: 800,
+            max_tokens: 3000,
           })
         });
 
         const data = await response.json();
+        if (!response.ok) throw new Error(data.error?.message || 'API error');
         const raw = data.choices[0].message.content;
         const clean = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
         const result = JSON.parse(clean.substring(clean.indexOf('{'), clean.lastIndexOf('}') + 1));
@@ -1959,6 +1961,8 @@ Rules: high=80% chance, medium=50% chance, low=20% chance. Return ONLY JSON.`;
         `).join('');
 
       } catch (err) {
+        console.error(err);
+        examGenerated = false;
         container.innerHTML = '<p style="color:var(--danger);">Failed to load exam questions. Please try again.</p>';
       }
     }
@@ -2002,7 +2006,7 @@ Rules: high=80% chance, medium=50% chance, low=20% chance. Return ONLY JSON.`;
       if (!question) return;
 
       // Add user message
-      chat.innerHTML += `<div class="doubt-message user">${question}</div>`;
+      chat.innerHTML += `<div class="doubt-message user">${escapeHtml(question)}</div>`;
       input.value = '';
       btn.disabled = true;
 
@@ -2029,23 +2033,26 @@ Give a clear, simple explanation with examples if needed. Keep it under 150 word
             'Authorization': `Bearer ${CONFIG.GROQ_API_KEY}`
           },
           body: JSON.stringify({
-            model: 'llama-3.1-8b-instant',
+            model: 'openai/gpt-oss-120b',
+            reasoning_effort: 'low',
             messages: [
               { role: 'system', content: 'You are a friendly senior CS student. Give clear, simple explanations.' },
               { role: 'user', content: prompt }
             ],
             temperature: 0.7,
-            max_tokens: 500,
+            max_tokens: 2000,
           })
         });
 
         const data = await response.json();
-        const answer = data.choices[0].message.content;
+        if (!response.ok) throw new Error(data.error?.message || 'API error');
+        const answer = escapeHtml(data.choices[0].message.content).replace(/\n/g, '<br>');
 
         // Replace loading with answer
         document.getElementById(loadingId).innerHTML = answer;
 
       } catch (err) {
+        console.error(err);
         document.getElementById(loadingId).innerHTML = 'Sorry, I had trouble answering that. Please try again!';
       }
 
