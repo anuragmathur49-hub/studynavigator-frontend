@@ -1,5 +1,2 @@
 [build]
-  command = "echo \"const CONFIG = { GROQ_API_KEY: '$GROQ_API_KEY' };\" > config.js"
-
-[build.environment]
-  # GROQ_API_KEY will be set in Netlify dashboard
+  publish = "."

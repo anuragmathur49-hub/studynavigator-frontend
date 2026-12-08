@@ -1369,7 +1369,7 @@
         const readTitle = step.read || (curatedResources?.read?.[0]?.title || null);
 
         // Use predefined diagram if available, otherwise use AI-generated
-        const diagram = step.diagram || predefinedDiagram || null;
+        const diagram = normalizeDiagram(step.diagram) || predefinedDiagram || null;
 
         return `
         <div class="step-card ${completedSteps.has(idx) ? 'completed' : ''}" data-tag="${step.tag || 'Foundation'}" id="step-${idx}">
@@ -1407,10 +1407,10 @@
             </div>
           ` : ''}
 
-          ${step.code ? `
+          ${cleanCode(step.code) ? `
             <div class="code-section">
               <div class="code-label">💻 Code Example</div>
-              <pre class="code-block"><code>${formatCodeWithLineNumbers(step.code)}</code></pre>
+              <pre class="code-block"><code>${formatCodeWithLineNumbers(cleanCode(step.code))}</code></pre>
             </div>
           ` : ''}
 
@@ -1447,46 +1447,38 @@
         startOnLoad: false,
         theme: 'dark',
         securityLevel: 'loose',
-        logLevel: 1, // Suppress warnings
+        logLevel: 1,
       });
 
       const predefinedDiagram = getDiagramForTopic(planMeta.topic);
 
       currentPlan.steps.forEach((step, idx) => {
-        const diagram = step.diagram || predefinedDiagram || null;
-        if (diagram) {
-          const container = document.getElementById(`diagram-${idx}`);
-          if (container) {
-            // Check if diagram has valid Mermaid syntax
-            if (isValidMermaidSyntax(diagram)) {
-              try {
-                // Generate unique ID for each diagram
-                const uniqueId = `mermaid-${idx}-${Date.now()}`;
+        const container = document.getElementById(`diagram-${idx}`);
+        if (!container) return;
 
-                mermaid.render(uniqueId, diagram.trim()).then(result => {
-                  if (container) {
-                    container.innerHTML = result.svg;
-                  }
-                }).catch(err => {
-                  console.warn('Mermaid render error:', err);
-                  if (container) {
-                    container.innerHTML = `<div class="diagram-fallback">📝 ${diagram}</div>`;
-                  }
-                });
-              } catch (err) {
-                console.warn('Mermaid error:', err);
-                if (container) {
-                  container.innerHTML = `<div class="diagram-fallback">📝 ${diagram}</div>`;
-                }
-              }
-            } else {
-              // Not a valid Mermaid diagram, show as text
-              if (container) {
-                container.innerHTML = `<div class="diagram-fallback">📝 ${diagram}</div>`;
-              }
-            }
+        const aiDiagram = normalizeDiagram(step.diagram);
+        const candidates = [];
+        if (aiDiagram && isValidMermaidSyntax(aiDiagram)) candidates.push(aiDiagram);
+        if (predefinedDiagram && predefinedDiagram !== aiDiagram) candidates.push(predefinedDiagram);
+
+        const hide = () => {
+          const sec = container.closest('.diagram-section');
+          if (sec) sec.style.display = 'none';
+        };
+
+        // Try each candidate in order; hide the section if none render
+        const tryNext = async (i) => {
+          if (i >= candidates.length) return hide();
+          try {
+            const result = await mermaid.render(`mermaid-${idx}-${i}-${Date.now()}`, candidates[i]);
+            container.innerHTML = result.svg;
+          } catch (err) {
+            console.warn('Mermaid render error:', err);
+            document.querySelectorAll('[id^="dmermaid-"]').forEach(el => el.remove());
+            tryNext(i + 1);
           }
-        }
+        };
+        tryNext(0);
       });
     }
 
@@ -1535,6 +1527,28 @@
         icon.textContent = '🙈';
         text.textContent = 'Hide Answer';
       }
+    }
+
+    // Treat "null", "none", "" etc. as empty (AI sometimes returns the word null)
+    function isEmptyVal(v) {
+      if (v === null || v === undefined) return true;
+      if (typeof v === 'string') return ['', 'null', 'none', 'n/a', 'undefined'].includes(v.trim().toLowerCase());
+      return false;
+    }
+
+    function cleanCode(code) {
+      if (isEmptyVal(code)) return null;
+      if (Array.isArray(code)) code = code.join('\n');
+      return String(code).replace(/\\n/g, '\n').replace(/```[a-z]*/gi, '').trim() || null;
+    }
+
+    // Accepts a string or an array of lines; fixes literal "\n"
+    function normalizeDiagram(d) {
+      if (isEmptyVal(d)) return null;
+      if (Array.isArray(d)) d = d.join('\n');
+      if (typeof d !== 'string') return null;
+      d = d.replace(/```[a-z]*/gi, '').replace(/\\n/g, '\n').trim();
+      return d || null;
     }
 
     function escapeHtml(text) {

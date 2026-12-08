@@ -114,16 +114,18 @@ async function callGroq(prompt) {
       'Authorization': `Bearer ${CONFIG.GROQ_API_KEY}`
     },
     body: JSON.stringify({
-      model: 'llama-3.1-8b-instant',
+      model: 'openai/gpt-oss-120b',
+      reasoning_effort: 'low',
       messages: [
         { role: 'system', content: 'You are a friendly senior CS student helping a junior. Always respond with valid JSON only. No markdown, no backticks, no extra text.' },
         { role: 'user', content: prompt }
       ],
-      temperature: 0.75,
-      max_tokens: 2500,
+      temperature: 0.6,
+      max_tokens: 6000,
     })
   });
   const data = await response.json();
+  if (!response.ok) throw new Error(data.error?.message || 'API error ' + response.status);
   if (!data.choices?.[0]) throw new Error('Bad API response');
   return data.choices[0].message.content;
 }
@@ -139,7 +141,7 @@ function buildPrompt(subject, topic, time, styles, level, isExamMode) {
   if (wantsReading)  resFields.push('"read": "specific article with source (GFG/LeetCode/Official Docs/GeeksforGeeks)"');
   if (wantsPractice) resFields.push('"practices": [{"question":"specific practice question","answer":"clear 2-3 line answer"},{"question":"second practice question","answer":"answer"}]');
   resFields.push('"concepts": ["key concept 1","key concept 2","key concept 3"]');
-  resFields.push('"diagram": "Valid Mermaid syntax starting with flowchart TD, flowchart LR, or sequenceDiagram. Example: flowchart TD\\n  A[Start] --> B[Process]\\n  B --> C[End]\\n  style A fill:#ff6b6b\\n  style B fill:#4ecdc4\\n  style C fill:#95e1d3. Use proper node syntax: A[Text] for boxes, A((Text)) for circles. If no diagram needed, use null"');
+  resFields.push('"diagram": ["flowchart TD","A[Start] --> B[Process]","B --> C[End]"]  (an ARRAY of strings, one Mermaid line per item; first item must be flowchart TD, flowchart LR or sequenceDiagram; use --> for arrows; keep it small and valid; if no diagram fits use null)');
   resFields.push('"code": "relevant code snippet (if programming topic) or null"');
 
   const resBlock = resFields.join(',\n    ');
@@ -150,7 +152,7 @@ Write in warm encouraging tone like texting a friend.
 Subject: ${subject || 'CS'}, Topic: ${topic}, Time: ${time}
 Return ONLY valid JSON:
 {"intro":"short warm motivational message","steps":[{"step":1,"text":"friendly step text","why":"why this matters","time":"15 min","tag":"High Priority",${resBlock}}]}
-Rules: max 5 steps, high-yield only, last step = exam questions, practices must have 2 questions. For diagrams: use valid Mermaid syntax starting with "flowchart TD", "flowchart LR", or "sequenceDiagram". Use proper node syntax: A[Text] for boxes, A((Text)) for circles. Use --> for arrows, not :. Example: flowchart TD\\n  A[Start] --> B[Process]\\n  B --> C[End]. Return ONLY JSON.`;
+Rules: max 5 steps, high-yield only, last step = exam questions, practices must have 2 questions. For diagrams: give an ARRAY of strings, one Mermaid line per item, first item flowchart TD or flowchart LR or sequenceDiagram, use --> for arrows, no markdown. For code: a plain string with real code, or null. Return ONLY JSON.`;
   }
 
   return `You are a friendly senior CS student helping a junior study.
@@ -158,7 +160,7 @@ Write in warm encouraging tone like giving advice to a friend.
 Subject: ${subject || 'CS'}, Topic: ${topic}, Time: ${time}, Style: ${[...styles].join('+') || 'mixed'}, Level: ${level || 'beginner'}
 Return ONLY valid JSON:
 {"intro":"short warm motivational message","steps":[{"step":1,"text":"friendly step text","why":"why this matters","time":"30 min","tag":"Foundation",${resBlock}}]}
-Rules: 5-7 steps, step 1=prerequisites, last=revision, tags: Foundation/Core Concept/Algorithm/Practice/Revision/Exam Prep, practices must have 2-3 questions. For diagrams: use valid Mermaid syntax starting with "flowchart TD", "flowchart LR", or "sequenceDiagram". Use proper node syntax: A[Text] for boxes, A((Text)) for circles. Use --> for arrows, not :. Example: flowchart TD\\n  A[Start] --> B[Process]\\n  B --> C[End]. All specific to topic: ${topic}. Return ONLY JSON.`;
+Rules: 5-7 steps, step 1=prerequisites, last=revision, tags: Foundation/Core Concept/Algorithm/Practice/Revision/Exam Prep, practices must have 2-3 questions. For diagrams: give an ARRAY of strings, one Mermaid line per item, first item flowchart TD or flowchart LR or sequenceDiagram, use --> for arrows, no markdown. For code: a plain string with real code, or null. All specific to topic: ${topic}. Return ONLY JSON.`;
 }
 
 // ── PARSE RESPONSE ────────────────────────────────────────
